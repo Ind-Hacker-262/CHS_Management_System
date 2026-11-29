@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'http';
 
-/** Proxies browser Supabase requests through Vercel servers to bypass client ISP DNS blocks on *.supabase.co. */
+/** Proxies browser Supabase requests through Vercel (/api/supabase) to bypass client ISP DNS blocks on *.supabase.co. */
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
   const rawUrl = process.env.VITE_SUPABASE_URL?.trim();
   if (!rawUrl) {
@@ -11,9 +11,11 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   }
 
   const baseUrl = rawUrl.replace(/\/rest\/v1\/?$/, '').replace(/\/$/, '');
-  const reqUrl = req.url || '/';
-  const targetPath = reqUrl.replace(/^\/api\/supabase/, '') || '/';
-  const targetUrl = `${baseUrl}${targetPath}`;
+  const parsed = new URL(req.url || '/', 'http://localhost');
+  const forwardedPath = parsed.searchParams.get('__path') || parsed.pathname.replace(/^\/api\/supabase/, '') || '/';
+  parsed.searchParams.delete('__path');
+  const query = parsed.searchParams.toString();
+  const targetUrl = `${baseUrl}${forwardedPath}${query ? `?${query}` : ''}`;
 
   const forwardHeaders: Record<string, string> = {};
   for (const key of ['apikey', 'authorization', 'content-type', 'prefer', 'accept', 'range']) {
