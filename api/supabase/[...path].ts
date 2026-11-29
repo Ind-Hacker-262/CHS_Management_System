@@ -1,0 +1,55 @@
+import type { IncomingMessage, ServerResponse } from 'http';
+
+/** Proxies browser Supabase requests through Vercel servers to bypass client ISP DNS blocks on *.supabase.co. */
+export default async function handler(req: IncomingMessage, res: ServerResponse) {
+  const rawUrl = process.env.VITE_SUPABASE_URL?.trim();
+  if (!rawUrl) {
+    res.statusCode = 500;
+    res.setHeader('Content-Type', 'application/json');
+    res.end(JSON.stringify({ error: 'VITE_SUPABASE_URL is not configured on Vercel.' }));
+    return;
+  }
+
+  const baseUrl = rawUrl.replace(/\/rest\/v1\/?$/, '').replace(/\/$/, '');
+  const reqUrl = req.url || '/';
+  const targetPath = reqUrl.replace(/^\/api\/supabase/, '') || '/';
+  const targetUrl = `${baseUrl}${targetPath}`;
+
+  const forwardHeaders: Record<string, string> = {};
+  for (const key of ['apikey', 'authorization', 'content-type', 'prefer', 'accept', 'range']) {
+    const val = req.headers[key];
+    if (typeof val === 'string') {
+      forwardHeaders[key] = val;
+    }
+  }
+
+  let body: string | undefined;
+  if (req.method && !['GET', 'HEAD', 'OPTIONS'].includes(req.method.toUpperCase())) {
+    const chunks: Buffer[] = [];
+    for await (const chunk of req) {
+      chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+    }
+    body = Buffer.concat(chunks).toString('utf8');
+  }
+
+  try {
+    const upstream = await fetch(targetUrl, {
+      method: req.method,
+      headers: forwardHeaders,
+      body,
+    });
+
+    res.statusCode = upstream.status;
+    const contentType = upstream.headers.get('content-type');
+    if (contentType) res.setHeader('Content-Type', contentType);
+    const contentRange = upstream.headers.get('content-range');
+    if (contentRange) res.setHeader('Content-Range', contentRange);
+
+    const text = await upstream.text();
+    res.end(text);
+  } catch (err) {
+    res.statusCode = 502;
+    res.setHeader('Content-Type', 'application/json');
+    res.end(JSON.stringify({ error: err instanceof Error ? err.message : 'Upstream Supabase fetch failed.' }));
+  }
+}

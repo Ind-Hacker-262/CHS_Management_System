@@ -10,7 +10,13 @@ export const isSupabaseConfigured = Boolean(
   !supabaseAnonKey.includes('PASTE_YOUR_')
 );
 
+// On Vercel production, route through /api/supabase so client ISP DNS blocks on *.supabase.co don't break fetch()
+const clientUrl =
+  import.meta.env.PROD && typeof window !== 'undefined'
+    ? `${window.location.origin}/api/supabase`
+    : supabaseUrl;
+
 export const supabase: SupabaseClient | null = isSupabaseConfigured
-  ? createClient(supabaseUrl!, supabaseAnonKey!)
+  ? createClient(clientUrl!, supabaseAnonKey!)
   : null;
 
