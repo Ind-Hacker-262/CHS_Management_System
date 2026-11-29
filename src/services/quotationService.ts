@@ -1,73 +1,9 @@
-import type { QuotationData, StockItem, QuotationItem } from '../types/quotation';
+import type { QuotationData, StockItem } from '../types/quotation';
 import { supabase } from '../lib/supabase';
 
 const STORAGE_KEY_QUOTES = 'chs_quotations_history';
 const STORAGE_KEY_STOCK = 'chs_stock_catalog';
 const STORAGE_KEY_COUNTER = 'chs_quote_counter';
-
-// Pre-seeded Stock Hardware Catalog
-export const DEFAULT_STOCK_ITEMS: StockItem[] = [
-  {
-    id: 'stock_1',
-    name: 'Hi-Easy AOV 4G Solar PTZ Camera',
-    category: 'CCTV',
-    defaultRate: 4800,
-    imageUrl: 'https://images.unsplash.com/photo-1557597774-9d273605dfa9?w=300&auto=format&fit=crop&q=80',
-    features: [
-      '4G Solar Powered PTZ with zero cabling required',
-      'PIR Human Detection & Automated Mobile Alerts',
-      'Color Night Vision & 360° Pan-Tilt Coverage',
-    ],
-  },
-  {
-    id: 'stock_2',
-    name: 'Geonix 64GB High Endurance Memory Card',
-    category: 'ACCESSORIES',
-    defaultRate: 450,
-    imageUrl: 'https://images.unsplash.com/photo-1628148831252-25e24c6efcfb?w=300&auto=format&fit=crop&q=80',
-    features: ['Class 10 UHS-I Video Speed for 24/7 Surveillance Storage'],
-  },
-  {
-    id: 'stock_3',
-    name: 'TP-Link TL-MR100 300Mbps 4G LTE Wi-Fi Router',
-    category: 'NETWORKING',
-    defaultRate: 2450,
-    imageUrl: 'https://images.unsplash.com/photo-1544197150-b99a580bb7a8?w=300&auto=format&fit=crop&q=80',
-    features: ['Plug and play 4G Micro SIM card slot with 300Mbps Wi-Fi'],
-  },
-  {
-    id: 'stock_4',
-    name: 'Hikvision 4MP ColorVu IP Bullet Camera',
-    category: 'CCTV',
-    defaultRate: 3200,
-    imageUrl: 'https://images.unsplash.com/photo-1582139329536-e7284fece509?w=300&auto=format&fit=crop&q=80',
-    features: ['24/7 Vivid Color Imaging with F1.0 Advanced Lens', 'PoE & IP67 Weatherproof'],
-  },
-  {
-    id: 'stock_5',
-    name: 'CP PLUS 8-Channel 4K Ultra HD NVR',
-    category: 'CCTV',
-    defaultRate: 5900,
-    imageUrl: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=300&auto=format&fit=crop&q=80',
-    features: ['Supports up to 8TB SATA HDD with H.265+ Compression'],
-  },
-  {
-    id: 'stock_6',
-    name: 'D-Link 8-Port Gigabit PoE Switch (65W)',
-    category: 'NETWORKING',
-    defaultRate: 2850,
-    imageUrl: 'https://images.unsplash.com/photo-1544197150-b99a580bb7a8?w=300&auto=format&fit=crop&q=80',
-    features: ['Full Gigabit Ports with Auto-MDI/MDIX and Smart PoE Delivery'],
-  },
-  {
-    id: 'stock_7',
-    name: 'D-Link Cat6 305m Solid Copper Cable Box',
-    category: 'NETWORKING',
-    defaultRate: 6800,
-    imageUrl: 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=300&auto=format&fit=crop&q=80',
-    features: ['High-speed 250MHz 23AWG 100% Annealed Bare Copper'],
-  },
-];
 
 /** Resizes and compresses an uploaded image file so it fits comfortably in localStorage. */
 export function compressImageFile(file: File, maxSize: number = 400): Promise<string> {
@@ -167,38 +103,6 @@ export const quotationService = {
     const date = this.getFormattedDate(now);
     const validity = this.getFormattedValidity(now, 30);
 
-    const initialItems: QuotationItem[] = [
-      {
-        id: 'item_1',
-        description: 'Hi-Easy AOV 4G Solar PTZ Camera',
-        imageUrl: DEFAULT_STOCK_ITEMS[0].imageUrl,
-        qty: 2,
-        rate: 100,
-        amount: 200,
-      },
-      {
-        id: 'item_2',
-        description: 'Geonix 64GB Memory Card',
-        imageUrl: DEFAULT_STOCK_ITEMS[1].imageUrl,
-        qty: 3,
-        rate: 250,
-        amount: 750,
-      },
-      {
-        id: 'item_3',
-        description: 'TP-Link TL-MR100 300Mbps 4G LTE Wi-Fi Router',
-        imageUrl: DEFAULT_STOCK_ITEMS[2].imageUrl,
-        qty: 1,
-        rate: 100,
-        amount: 100,
-      },
-    ];
-
-    const subTotal = initialItems.reduce((acc, curr) => acc + curr.amount, 0);
-    const taxRate = 10;
-    const taxAmount = (subTotal * taxRate) / 100;
-    const total = subTotal + taxAmount;
-
     return {
       id: `qut_${Date.now()}`,
       quotationNo,
@@ -206,8 +110,9 @@ export const quotationService = {
       validity,
       validityDays: 30,
       toAddress: {
-        clientName: 'Th Location',
-        location: 'Site Location / Client Address',
+        clientName: '',
+        companyName: '',
+        location: '',
         phone: '',
         email: '',
       },
@@ -216,20 +121,14 @@ export const quotationService = {
         division: 'Remote Order Completion',
         coverage: 'Pan (India)',
       },
-      items: initialItems,
-      subTotal,
-      taxRate,
-      taxAmount,
+      items: [],
+      subTotal: 0,
+      taxRate: 18,
+      taxAmount: 0,
       discount: 0,
       roundOff: 0,
-      total,
-      featuresAndSpecs: [
-        'Hi-Easy AOV 4G Solar PTZ Camera with Integrated High-Efficiency Solar Panel & Battery Pack',
-        'Built-in 4G SIM Connectivity with Real-Time Remote Mobile Viewing via Android & iOS App',
-        'PIR Human Motion Sensor with Instant Intrusion Alarm & Spotlight Color Night Vision',
-        '64GB Surveillance Grade MicroSD Card for Continuous & Motion-Triggered Recording',
-        'TP-Link 4G LTE Router with High-Gain Antennas for Enhanced Wireless Coverage',
-      ],
+      total: 0,
+      featuresAndSpecs: [],
       termsAndConditions: [
         '1. Payment Terms: 50% Advance along with confirmed work order, balance 50% upon successful completion.',
         '2. Warranty: 1-Year standard manufacturer warranty on cameras, router, and active equipment.',
@@ -253,13 +152,9 @@ export const quotationService = {
   getStockCatalog(): StockItem[] {
     try {
       const stored = localStorage.getItem(STORAGE_KEY_STOCK);
-      if (!stored) {
-        localStorage.setItem(STORAGE_KEY_STOCK, JSON.stringify(DEFAULT_STOCK_ITEMS));
-        return DEFAULT_STOCK_ITEMS;
-      }
-      return JSON.parse(stored) as StockItem[];
+      return stored ? (JSON.parse(stored) as StockItem[]) : [];
     } catch {
-      return DEFAULT_STOCK_ITEMS;
+      return [];
     }
   },
 
@@ -270,23 +165,9 @@ export const quotationService = {
       .select('id, name, category, default_rate, image_url, features')
       .order('created_at', { ascending: true });
     if (error) {
-      console.error('Supabase fetchStockCatalog error:', error.message);
-      return this.getStockCatalog();
+      throw new Error(`Failed to load stock catalog: ${error.message}`);
     }
-    if (!data || data.length === 0) {
-      const rows = DEFAULT_STOCK_ITEMS.map((item) => ({
-        id: item.id,
-        name: item.name,
-        category: item.category,
-        default_rate: item.defaultRate,
-        image_url: item.imageUrl,
-        features: item.features ?? [],
-      }));
-      await supabase.from('stock_items').upsert(rows);
-      saveStockList(DEFAULT_STOCK_ITEMS);
-      return DEFAULT_STOCK_ITEMS;
-    }
-    const mapped: StockItem[] = data.map((row) => ({
+    const mapped: StockItem[] = (data || []).map((row) => ({
       id: row.id,
       name: row.name,
       category: row.category,
@@ -298,16 +179,13 @@ export const quotationService = {
     return mapped;
   },
 
-  addStockItem(item: Omit<StockItem, 'id'>): StockItem {
-    const list = this.getStockCatalog();
+  async addStockItem(item: Omit<StockItem, 'id'>): Promise<StockItem> {
     const newItem: StockItem = {
       ...item,
       id: `stock_${Date.now()}`,
     };
-    list.push(newItem);
-    saveStockList(list);
     if (supabase) {
-      void supabase.from('stock_items').insert({
+      const { error } = await supabase.from('stock_items').insert({
         id: newItem.id,
         name: newItem.name,
         category: newItem.category,
@@ -315,19 +193,21 @@ export const quotationService = {
         image_url: newItem.imageUrl,
         features: newItem.features ?? [],
       });
+      if (error) throw new Error(`Failed to save stock item: ${error.message}`);
     }
+    const list = this.getStockCatalog();
+    list.push(newItem);
+    saveStockList(list);
     return newItem;
   },
 
-  updateStockItem(id: string, updates: Partial<Omit<StockItem, 'id'>>): StockItem | null {
+  async updateStockItem(id: string, updates: Partial<Omit<StockItem, 'id'>>): Promise<StockItem | null> {
     const list = this.getStockCatalog();
     const index = list.findIndex((item) => item.id === id);
     if (index < 0) return null;
     const updated = { ...list[index], ...updates };
-    list[index] = updated;
-    saveStockList(list);
     if (supabase) {
-      void supabase
+      const { error } = await supabase
         .from('stock_items')
         .update({
           name: updated.name,
@@ -337,16 +217,20 @@ export const quotationService = {
           features: updated.features ?? [],
         })
         .eq('id', id);
+      if (error) throw new Error(`Failed to update stock item: ${error.message}`);
     }
+    list[index] = updated;
+    saveStockList(list);
     return updated;
   },
 
-  deleteStockItem(id: string): void {
+  async deleteStockItem(id: string): Promise<void> {
+    if (supabase) {
+      const { error } = await supabase.from('stock_items').delete().eq('id', id);
+      if (error) throw new Error(`Failed to delete stock item: ${error.message}`);
+    }
     const list = this.getStockCatalog().filter((item) => item.id !== id);
     saveStockList(list);
-    if (supabase) {
-      void supabase.from('stock_items').delete().eq('id', id);
-    }
   },
 
   async fetchAllQuotations(): Promise<QuotationData[]> {
@@ -355,18 +239,39 @@ export const quotationService = {
       .from('quotations')
       .select('data')
       .order('created_at', { ascending: false });
-    if (error || !data) {
-      if (error) console.error('Supabase fetchAllQuotations error:', error.message);
-      return this.getAllQuotations();
+    if (error) {
+      throw new Error(`Failed to load quotations: ${error.message}`);
     }
-    const list = data.map((row) => row.data as QuotationData);
+    const list = (data || []).map((row) => row.data as QuotationData);
     localStorage.setItem(STORAGE_KEY_QUOTES, JSON.stringify(list));
+
+    // Keep sequential quotation counter synced with cloud records
+    const maxSeq = list.reduce((max, q) => {
+      const match = q.quotationNo?.match(/\/(\d+)$/);
+      const num = match ? parseInt(match[1], 10) : 0;
+      return num > max ? num : max;
+    }, 0);
+    if (maxSeq > 0) {
+      const current = parseInt(localStorage.getItem(STORAGE_KEY_COUNTER) || '1', 10);
+      if (maxSeq + 1 > current) {
+        localStorage.setItem(STORAGE_KEY_COUNTER, String(maxSeq + 1));
+      }
+    }
     return list;
   },
 
-  saveQuotation(data: QuotationData): void {
+  async saveQuotation(data: QuotationData): Promise<void> {
     const existingList = this.getAllQuotations();
     const index = existingList.findIndex((q) => q.id === data.id);
+    if (supabase) {
+      const { error } = await supabase.from('quotations').upsert({
+        id: data.id,
+        quotation_no: data.quotationNo,
+        data,
+        updated_at: new Date().toISOString(),
+      });
+      if (error) throw new Error(`Failed to save quotation: ${error.message}`);
+    }
     if (index >= 0) {
       existingList[index] = data;
     } else {
@@ -374,14 +279,6 @@ export const quotationService = {
       this.incrementQuotationCounter();
     }
     localStorage.setItem(STORAGE_KEY_QUOTES, JSON.stringify(existingList));
-    if (supabase) {
-      void supabase.from('quotations').upsert({
-        id: data.id,
-        quotation_no: data.quotationNo,
-        data,
-        updated_at: new Date().toISOString(),
-      });
-    }
   },
 
   getAllQuotations(): QuotationData[] {
@@ -394,12 +291,13 @@ export const quotationService = {
     }
   },
 
-  deleteQuotation(id: string): void {
+  async deleteQuotation(id: string): Promise<void> {
+    if (supabase) {
+      const { error } = await supabase.from('quotations').delete().eq('id', id);
+      if (error) throw new Error(`Failed to delete quotation: ${error.message}`);
+    }
     const list = this.getAllQuotations().filter((q) => q.id !== id);
     localStorage.setItem(STORAGE_KEY_QUOTES, JSON.stringify(list));
-    if (supabase) {
-      void supabase.from('quotations').delete().eq('id', id);
-    }
   },
 };
 

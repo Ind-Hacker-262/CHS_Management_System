@@ -48,7 +48,7 @@ export const UserManagementPage: React.FC = () => {
     );
   };
 
-  const handleCreateUser = (e: React.FormEvent) => {
+  const handleCreateUser = async (e: React.FormEvent) => {
     e.preventDefault();
     setFeedback(null);
 
@@ -71,7 +71,7 @@ export const UserManagementPage: React.FC = () => {
         assignedModules: selectedModules,
       };
 
-      authService.createUser(input);
+      await authService.createUser(input);
       setFeedback({ type: 'success', message: `Staff user "${username}" successfully created.` });
       
       // Reset form
@@ -94,10 +94,10 @@ export const UserManagementPage: React.FC = () => {
     setPendingDeleteUser({ id: userId, username: targetUsername });
   };
 
-  const confirmDeleteUser = () => {
+  const confirmDeleteUser = async () => {
     if (!pendingDeleteUser) return;
     try {
-      authService.deleteUser(pendingDeleteUser.id);
+      await authService.deleteUser(pendingDeleteUser.id);
       setFeedback({ type: 'success', message: `User "${pendingDeleteUser.username}" removed.` });
       loadUsers();
     } catch (err: unknown) {

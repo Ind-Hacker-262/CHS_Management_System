@@ -58,23 +58,27 @@ export const StockImagePickerModal: React.FC<Props> = ({
     }
   };
 
-  const handleCreateStockItem = (e: React.FormEvent) => {
+  const handleCreateStockItem = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newName.trim() || !newImageUrl.trim()) return;
 
-    const added = quotationService.addStockItem({
-      name: newName.trim(),
-      category: newCategory,
-      defaultRate: Number(newRate) || 0,
-      imageUrl: newImageUrl,
-    });
+    try {
+      const added = await quotationService.addStockItem({
+        name: newName.trim(),
+        category: newCategory,
+        defaultRate: Number(newRate) || 0,
+        imageUrl: newImageUrl,
+      });
 
-    setStockList(quotationService.getStockCatalog());
-    setNewName('');
-    setNewRate(1000);
-    setNewImageUrl('');
-    setActiveTab('browse');
-    onSelectStockItem(added);
+      setStockList(quotationService.getStockCatalog());
+      setNewName('');
+      setNewRate(1000);
+      setNewImageUrl('');
+      setActiveTab('browse');
+      onSelectStockItem(added);
+    } catch (err) {
+      console.error(err);
+    }
   };
 
   const filteredItems = stockList.filter((item) => {

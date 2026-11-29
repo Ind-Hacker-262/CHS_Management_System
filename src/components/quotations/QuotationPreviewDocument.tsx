@@ -199,7 +199,7 @@ export const QuotationPreviewDocument: React.FC<Props> = ({ quotation }) => {
               <span>TO,</span>
             </div>
             <p className="font-bold text-slate-900 text-xs print:text-[11.5px] pl-5 print:pl-4">
-              {quotation.toAddress.clientName || 'Th Location'}
+              {quotation.toAddress.clientName || 'Client Name'}
             </p>
             <p className="text-slate-700 text-[11px] print:text-[10.5px] pl-5 print:pl-4 whitespace-pre-line leading-relaxed">
               {quotation.toAddress.location || 'Client Site Location'}
@@ -246,7 +246,14 @@ export const QuotationPreviewDocument: React.FC<Props> = ({ quotation }) => {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-xs sm:text-[13px] print:text-xs bg-white">
-              {quotation.items.map((item, index) => (
+              {quotation.items.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="py-6 px-4 text-center text-slate-400 italic">
+                    No items added yet.
+                  </td>
+                </tr>
+              ) : (
+                quotation.items.map((item, index) => (
                 <tr
                   key={item.id}
                   className={`hover:bg-slate-50/60 transition-colors print:break-inside-avoid ${
@@ -295,7 +302,7 @@ export const QuotationPreviewDocument: React.FC<Props> = ({ quotation }) => {
                     {Number(item.amount).toFixed(2)}
                   </td>
                 </tr>
-              ))}
+              )))}
             </tbody>
           </table>
         </div>

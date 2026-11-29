@@ -34,7 +34,10 @@ export const StockCatalogPage: React.FC = () => {
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
   useEffect(() => {
-    void quotationService.fetchStockCatalog().then(setStockList);
+    void quotationService
+      .fetchStockCatalog()
+      .then(setStockList)
+      .catch((err) => showToast(err instanceof Error ? err.message : 'Failed to load stock catalog.', 'error'));
   }, []);
 
   const [name, setName] = useState('');
@@ -72,7 +75,7 @@ export const StockCatalogPage: React.FC = () => {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return;
 
@@ -85,10 +88,10 @@ export const StockCatalogPage: React.FC = () => {
 
     try {
       if (editingId) {
-        quotationService.updateStockItem(editingId, payload);
+        await quotationService.updateStockItem(editingId, payload);
         showToast('Stock item updated.');
       } else {
-        quotationService.addStockItem(payload);
+        await quotationService.addStockItem(payload);
         showToast('Stock item added to catalog.');
       }
       setStockList(quotationService.getStockCatalog());
@@ -112,13 +115,18 @@ export const StockCatalogPage: React.FC = () => {
     setPendingDelete(item);
   };
 
-  const confirmDelete = () => {
+  const confirmDelete = async () => {
     if (!pendingDelete) return;
-    quotationService.deleteStockItem(pendingDelete.id);
-    setStockList(quotationService.getStockCatalog());
-    if (editingId === pendingDelete.id) resetForm();
-    setPendingDelete(null);
-    showToast('Stock item removed.');
+    try {
+      await quotationService.deleteStockItem(pendingDelete.id);
+      setStockList(quotationService.getStockCatalog());
+      if (editingId === pendingDelete.id) resetForm();
+      setPendingDelete(null);
+      showToast('Stock item removed.');
+    } catch (err) {
+      setPendingDelete(null);
+      showToast(err instanceof Error ? err.message : 'Failed to delete stock item.', 'error');
+    }
   };
 
   if (!isAdmin) {

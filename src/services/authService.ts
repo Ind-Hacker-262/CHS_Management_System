@@ -203,7 +203,7 @@ export const authService = {
   /**
    * Creates a new staff user with custom/standard role and assigned modules
    */
-  createUser(input: UserCreateInput): User {
+  async createUser(input: UserCreateInput): Promise<User> {
     const accounts = initializeUsersDB();
     const cleanUsername = input.username.trim();
     const cleanEmail = input.email.trim();
@@ -241,10 +241,8 @@ export const authService = {
       passwordHash: input.password.trim(),
     };
 
-    accounts.push(newAccount);
-    localStorage.setItem(STORAGE_KEY_USERS_DB, JSON.stringify(accounts));
     if (supabase) {
-      void supabase.from('app_users').insert({
+      const { error } = await supabase.from('app_users').insert({
         id: newUser.id,
         username: newUser.username,
         name: newUser.name,
@@ -257,24 +255,29 @@ export const authService = {
         password_hash: newAccount.passwordHash,
         created_at: newUser.createdAt,
       });
+      if (error) throw new Error(`Failed to create user in database: ${error.message}`);
     }
+    accounts.push(newAccount);
+    localStorage.setItem(STORAGE_KEY_USERS_DB, JSON.stringify(accounts));
     return newUser;
   },
 
   /**
    * Deletes a user by ID (Master admin is protected)
    */
-  deleteUser(userId: string): void {
+  async deleteUser(userId: string): Promise<void> {
     if (userId === MASTER_ADMIN.user.id) {
       throw new Error('The master administrator account (Darshan262) cannot be deleted.');
+    }
+
+    if (supabase) {
+      const { error } = await supabase.from('app_users').delete().eq('id', userId);
+      if (error) throw new Error(`Failed to delete user from database: ${error.message}`);
     }
 
     const accounts = initializeUsersDB();
     const filtered = accounts.filter((a) => a.user.id !== userId);
     localStorage.setItem(STORAGE_KEY_USERS_DB, JSON.stringify(filtered));
-    if (supabase) {
-      void supabase.from('app_users').delete().eq('id', userId);
-    }
 
     // If the currently logged in user deleted their own account
     const current = this.getCurrentUser();

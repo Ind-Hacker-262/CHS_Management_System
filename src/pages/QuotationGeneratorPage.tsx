@@ -54,7 +54,17 @@ export const QuotationGeneratorPage: React.FC = () => {
 
   useEffect(() => {
     setSavedQuotes(quotationService.getAllQuotations());
-    void quotationService.fetchAllQuotations().then(setSavedQuotes);
+    void quotationService.fetchAllQuotations().then((quotes) => {
+      setSavedQuotes(quotes);
+      setQuotation((prev) => {
+        if (prev.items.length === 0 && !prev.toAddress.clientName) {
+          return { ...prev, quotationNo: quotationService.generateNextQuotationNumber() };
+        }
+        return prev;
+      });
+    }).catch((err) => {
+      showToast(err instanceof Error ? err.message : 'Failed to load saved quotations.');
+    });
   }, []);
 
   // Recalculate financials whenever items, tax rate, discount, or round off changes
@@ -210,10 +220,14 @@ export const QuotationGeneratorPage: React.FC = () => {
   };
 
   // Actions
-  const handleSave = () => {
-    quotationService.saveQuotation(quotation);
-    setSavedQuotes(quotationService.getAllQuotations());
-    showToast(`Saved ${quotation.quotationNo} successfully!`);
+  const handleSave = async () => {
+    try {
+      await quotationService.saveQuotation(quotation);
+      setSavedQuotes(quotationService.getAllQuotations());
+      showToast(`Saved ${quotation.quotationNo} successfully!`);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Failed to save quotation.');
+    }
   };
 
   const handlePrint = () => {
@@ -1048,9 +1062,13 @@ export const QuotationGeneratorPage: React.FC = () => {
                       </button>
                       <button
                         type="button"
-                        onClick={() => {
-                          quotationService.deleteQuotation(q.id);
-                          setSavedQuotes(quotationService.getAllQuotations());
+                        onClick={async () => {
+                          try {
+                            await quotationService.deleteQuotation(q.id);
+                            setSavedQuotes(quotationService.getAllQuotations());
+                          } catch (err) {
+                            showToast(err instanceof Error ? err.message : 'Failed to delete quotation.');
+                          }
                         }}
                         className="p-1.5 text-slate-400 hover:text-red-600 rounded"
                         title="Delete"
