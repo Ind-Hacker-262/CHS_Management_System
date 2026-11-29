@@ -51,6 +51,9 @@ insert into public.app_users (
 ) on conflict (id) do nothing;
 
 -- shortcut: open anon policies for client-side app without Supabase Auth; upgrade to Supabase Auth + per-user RLS before public multi-tenant launch
+grant usage on schema public to anon, authenticated;
+grant all on table public.stock_items, public.quotations, public.app_users to anon, authenticated;
+
 alter table public.stock_items enable row level security;
 alter table public.quotations enable row level security;
 alter table public.app_users enable row level security;
