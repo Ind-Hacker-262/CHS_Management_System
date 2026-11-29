@@ -111,12 +111,12 @@
     gap: 0 !important;
   }
 
-  /* A4 document container: 1-page full-bleed min-height, flows cleanly to page 2+ when items grow */
+  /* A4 document container: 1-page full-bleed min-height (296mm avoids 0.5px overflow to page 2), flows cleanly to page 2+ when items grow */
   .quotation-print-area {
     position: relative !important;
     width: 210mm !important;
     max-width: 210mm !important;
-    min-height: 297mm !important;
+    min-height: 296mm !important;
     height: auto !important;
     max-height: none !important;
     margin: 0 auto !important;
