@@ -107,3 +107,4 @@ export const FormattedText: React.FC<{ text?: string }> = ({ text = '' }) => {
     </>
   );
 };
+
