@@ -1,0 +1,130 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  }
+
+  body {
+    font-family: var(--font-sans);
+  }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+
+@keyframes float-slow {
+  0%, 100% { transform: translateY(0px) scale(1); }
+  50% { transform: translateY(-10px) scale(1.02); }
+}
+
+@keyframes glow-pulse {
+  0%, 100% { opacity: 0.2; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(1.08); }
+}
+
+.animate-shake {
+  animation: shake 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.animate-float-slow {
+  animation: float-slow 7s ease-in-out infinite;
+}
+
+.animate-glow-pulse {
+  animation: glow-pulse 5s ease-in-out infinite;
+}
+
+/* Quotation Document A4 Layout (Screen Preview & Print Uniformity) */
+.quotation-print-area {
+  width: 100%;
+  max-width: 210mm;
+  box-sizing: border-box;
+}
+
+/* Print Optimization for Quotation Document Export */
+@page {
+  size: A4 portrait;
+  margin: 6mm 0mm;
+}
+
+@media print {
+  /* Enforce full-fidelity color & background printing across all browsers */
+  *,
+  *::before,
+  *::after {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-adjust: exact !important;
+    box-sizing: border-box !important;
+  }
+
+  html,
+  body {
+    width: 210mm !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    overflow: visible !important;
+  }
+
+  /* Hide app chrome: sidebar, headers, navigation, editors, buttons, toast */
+  aside, 
+  header, 
+  nav, 
+  button,
+  .no-print, 
+  .quotation-editor-sidebar {
+    display: none !important;
+  }
+
+  /* Reset all outer containers so they collapse with zero flow margins or sticky breaks */
+  #root,
+  #root > div,
+  #root > div > div:not(.no-print),
+  main,
+  main > div:not(.no-print),
+  .quotation-preview-container {
+    display: block !important;
+    position: static !important;
+    width: 210mm !important;
+    max-width: 210mm !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+  }
+
+  /* Prevent outer workstation layout from creating sticky or split offsets */
+  .quotation-workstation-grid {
+    display: block !important;
+    margin: 0 !important;
+    gap: 0 !important;
+  }
+
+  /* A4 document container: 1-page min-height, flows cleanly to page 2+ when items grow */
+  .quotation-print-area {
+    position: relative !important;
+    width: 210mm !important;
+    max-width: 210mm !important;
+    min-height: 285mm !important;
+    height: auto !important;
+    max-height: none !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    background-color: #ffffff !important;
+  }
+}
