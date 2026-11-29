@@ -2,11 +2,17 @@ import type { IncomingMessage, ServerResponse } from 'http';
 
 /** Proxies browser Supabase requests through Vercel (/api/supabase) to bypass client ISP DNS blocks on *.supabase.co. */
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
+  if (req.method?.toUpperCase() === 'OPTIONS') {
+    res.statusCode = 204;
+    res.end();
+    return;
+  }
+
   const rawUrl = process.env.VITE_SUPABASE_URL?.trim();
   if (!rawUrl) {
     res.statusCode = 500;
     res.setHeader('Content-Type', 'application/json');
-    res.end(JSON.stringify({ error: 'VITE_SUPABASE_URL is not configured on Vercel.' }));
+    res.end(JSON.stringify({ message: 'VITE_SUPABASE_URL is not configured on Vercel.' }));
     return;
   }
 
@@ -50,8 +56,10 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     const text = await upstream.text();
     res.end(text);
   } catch (err) {
+    const causeMsg = err instanceof Error && err.cause instanceof Error ? ` (${err.cause.message})` : '';
+    const msg = err instanceof Error ? `${err.message}${causeMsg}` : 'Upstream Supabase fetch failed.';
     res.statusCode = 502;
     res.setHeader('Content-Type', 'application/json');
-    res.end(JSON.stringify({ error: err instanceof Error ? err.message : 'Upstream Supabase fetch failed.' }));
+    res.end(JSON.stringify({ message: `Proxy error for ${baseUrl}: ${msg}` }));
   }
 }

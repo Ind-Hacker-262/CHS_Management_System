@@ -37,6 +37,10 @@ export function compressImageFile(file: File, maxSize: number = 400): Promise<st
   });
 }
 
+function formatDbError(error: { message?: string; details?: string; hint?: string }): string {
+  return error.message || error.details || error.hint || JSON.stringify(error);
+}
+
 function saveStockList(list: StockItem[]): void {
   try {
     localStorage.setItem(STORAGE_KEY_STOCK, JSON.stringify(list));
@@ -165,7 +169,7 @@ export const quotationService = {
       .select('id, name, category, default_rate, image_url, features')
       .order('created_at', { ascending: true });
     if (error) {
-      throw new Error(`Failed to load stock catalog: ${error.message}`);
+      throw new Error(`Failed to load stock catalog: ${formatDbError(error)}`);
     }
     const mapped: StockItem[] = (data || []).map((row) => ({
       id: row.id,
@@ -193,7 +197,7 @@ export const quotationService = {
         image_url: newItem.imageUrl,
         features: newItem.features ?? [],
       });
-      if (error) throw new Error(`Failed to save stock item: ${error.message}`);
+      if (error) throw new Error(`Failed to save stock item: ${formatDbError(error)}`);
     }
     const list = this.getStockCatalog();
     list.push(newItem);
@@ -217,7 +221,7 @@ export const quotationService = {
           features: updated.features ?? [],
         })
         .eq('id', id);
-      if (error) throw new Error(`Failed to update stock item: ${error.message}`);
+      if (error) throw new Error(`Failed to update stock item: ${formatDbError(error)}`);
     }
     list[index] = updated;
     saveStockList(list);
@@ -227,7 +231,7 @@ export const quotationService = {
   async deleteStockItem(id: string): Promise<void> {
     if (supabase) {
       const { error } = await supabase.from('stock_items').delete().eq('id', id);
-      if (error) throw new Error(`Failed to delete stock item: ${error.message}`);
+      if (error) throw new Error(`Failed to delete stock item: ${formatDbError(error)}`);
     }
     const list = this.getStockCatalog().filter((item) => item.id !== id);
     saveStockList(list);
@@ -240,7 +244,7 @@ export const quotationService = {
       .select('data')
       .order('created_at', { ascending: false });
     if (error) {
-      throw new Error(`Failed to load quotations: ${error.message}`);
+      throw new Error(`Failed to load quotations: ${formatDbError(error)}`);
     }
     const list = (data || []).map((row) => row.data as QuotationData);
     localStorage.setItem(STORAGE_KEY_QUOTES, JSON.stringify(list));
