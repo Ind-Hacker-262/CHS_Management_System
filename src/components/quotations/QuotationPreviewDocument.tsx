@@ -54,7 +54,7 @@ export const QuotationPreviewDocument: React.FC<Props> = ({ quotation }) => {
       };
 
   return (
-    <div className={`quotation-print-area w-full max-w-[210mm] mx-auto bg-white text-slate-900 shadow-2xl rounded-2xl border-2 ${theme.outerBorder} overflow-hidden font-sans relative flex flex-col justify-between selection:bg-blue-600 selection:text-white print:border-none print:shadow-none print:rounded-none print:max-w-none print:w-[210mm] print:min-h-[285mm] print:h-auto print:overflow-visible`}>
+    <div className={`quotation-print-area w-full max-w-[210mm] mx-auto bg-white text-slate-900 shadow-2xl rounded-2xl border-2 ${theme.outerBorder} overflow-hidden font-sans relative flex flex-col justify-between selection:bg-blue-600 selection:text-white print:border-none print:shadow-none print:rounded-none print:max-w-none print:w-[210mm] print:min-h-[297mm] print:h-auto print:overflow-visible`}>
       
       {/* ========================================================
           BACKGROUND POLYGONAL GEOMETRIC MESH (MATCHING REFERENCE)
