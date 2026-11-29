@@ -4,6 +4,7 @@ import { quotationService } from '../services/quotationService';
 import { QuotationPreviewDocument } from '../components/quotations/QuotationPreviewDocument';
 import { StockImagePickerModal } from '../components/quotations/StockImagePickerModal';
 import { ConfirmModal } from '../components/common/ConfirmModal';
+import { RichTextarea } from '../components/common/RichText';
 import { 
   Plus, 
   Trash2, 
@@ -447,15 +448,15 @@ export const QuotationGeneratorPage: React.FC = () => {
                       <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                         Client / Customer Name *
                       </label>
-                      <input
-                        type="text"
+                      <RichTextarea
+                        rows={1}
                         value={quotation.toAddress.clientName}
-                        onChange={(e) => setQuotation({
+                        onChange={(val) => setQuotation({
                           ...quotation,
-                          toAddress: { ...quotation.toAddress, clientName: e.target.value }
+                          toAddress: { ...quotation.toAddress, clientName: val }
                         })}
-                        placeholder="e.g. Th Location / Apex Logistics"
-                        className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs focus:outline-none focus:border-blue-600"
+                        placeholder="Enter client / customer name"
+                        className="px-3 py-2 border border-slate-300 rounded-xl text-xs focus:outline-none focus:border-blue-600"
                       />
                     </div>
 
@@ -463,15 +464,15 @@ export const QuotationGeneratorPage: React.FC = () => {
                       <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                         Client Contact / Phone
                       </label>
-                      <input
-                        type="text"
+                      <RichTextarea
+                        rows={1}
                         value={quotation.toAddress.phone || ''}
-                        onChange={(e) => setQuotation({
+                        onChange={(val) => setQuotation({
                           ...quotation,
-                          toAddress: { ...quotation.toAddress, phone: e.target.value }
+                          toAddress: { ...quotation.toAddress, phone: val }
                         })}
                         placeholder="e.g. +91 9876543210"
-                        className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs focus:outline-none focus:border-blue-600"
+                        className="px-3 py-2 border border-slate-300 rounded-xl text-xs focus:outline-none focus:border-blue-600"
                       />
                     </div>
                   </div>
@@ -480,15 +481,15 @@ export const QuotationGeneratorPage: React.FC = () => {
                     <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                       Site Location / Address
                     </label>
-                    <textarea
+                    <RichTextarea
                       rows={2}
                       value={quotation.toAddress.location}
-                      onChange={(e) => setQuotation({
+                      onChange={(val) => setQuotation({
                         ...quotation,
-                        toAddress: { ...quotation.toAddress, location: e.target.value }
+                        toAddress: { ...quotation.toAddress, location: val }
                       })}
                       placeholder="Enter delivery / installation site location"
-                      className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs focus:outline-none focus:border-blue-600"
+                      className="px-3 py-2 border border-slate-300 rounded-xl text-xs focus:outline-none focus:border-blue-600"
                     />
                   </div>
                 </div>
@@ -504,14 +505,14 @@ export const QuotationGeneratorPage: React.FC = () => {
                       <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                         Company Name
                       </label>
-                      <input
-                        type="text"
+                      <RichTextarea
+                        rows={1}
                         value={quotation.fromAddress.companyName}
-                        onChange={(e) => setQuotation({
+                        onChange={(val) => setQuotation({
                           ...quotation,
-                          fromAddress: { ...quotation.fromAddress, companyName: e.target.value }
+                          fromAddress: { ...quotation.fromAddress, companyName: val }
                         })}
-                        className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-semibold focus:outline-none focus:border-blue-600"
+                        className="px-3 py-2 border border-slate-300 rounded-xl text-xs font-semibold focus:outline-none focus:border-blue-600"
                       />
                     </div>
 
@@ -519,14 +520,14 @@ export const QuotationGeneratorPage: React.FC = () => {
                       <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                         Division
                       </label>
-                      <input
-                        type="text"
+                      <RichTextarea
+                        rows={1}
                         value={quotation.fromAddress.division}
-                        onChange={(e) => setQuotation({
+                        onChange={(val) => setQuotation({
                           ...quotation,
-                          fromAddress: { ...quotation.fromAddress, division: e.target.value }
+                          fromAddress: { ...quotation.fromAddress, division: val }
                         })}
-                        className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs focus:outline-none focus:border-blue-600"
+                        className="px-3 py-2 border border-slate-300 rounded-xl text-xs focus:outline-none focus:border-blue-600"
                       />
                     </div>
 
@@ -534,14 +535,14 @@ export const QuotationGeneratorPage: React.FC = () => {
                       <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                         Coverage
                       </label>
-                      <input
-                        type="text"
+                      <RichTextarea
+                        rows={1}
                         value={quotation.fromAddress.coverage}
-                        onChange={(e) => setQuotation({
+                        onChange={(val) => setQuotation({
                           ...quotation,
-                          fromAddress: { ...quotation.fromAddress, coverage: e.target.value }
+                          fromAddress: { ...quotation.fromAddress, coverage: val }
                         })}
-                        className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs focus:outline-none focus:border-blue-600"
+                        className="px-3 py-2 border border-slate-300 rounded-xl text-xs focus:outline-none focus:border-blue-600"
                       />
                     </div>
                   </div>
@@ -645,12 +646,12 @@ export const QuotationGeneratorPage: React.FC = () => {
                           <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-0.5">
                             Description
                           </label>
-                          <textarea
+                          <RichTextarea
                             rows={2}
                             value={item.description}
-                            onChange={(e) => handleItemChange(idx, 'description', e.target.value)}
-                            placeholder="Enter item description (press Enter for new line)"
-                            className="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs font-semibold focus:outline-none focus:border-blue-600 bg-white resize-y"
+                            onChange={(val) => handleItemChange(idx, 'description', val)}
+                            placeholder="Enter item description (Enter = new line, Ctrl+B = Bold)"
+                            className="px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs font-semibold focus:outline-none focus:border-blue-600 bg-white"
                           />
                         </div>
 
@@ -838,17 +839,17 @@ export const QuotationGeneratorPage: React.FC = () => {
                 </p>
 
                 {quotation.featuresAndSpecs.map((spec, i) => (
-                  <div key={i} className="flex items-center gap-2">
-                    <input
-                      type="text"
+                  <div key={i} className="flex items-start gap-2">
+                    <RichTextarea
+                      rows={1}
                       value={spec}
-                      onChange={(e) => handleFeatureChange(i, e.target.value)}
-                      className="flex-1 px-3 py-1.5 border border-slate-300 rounded-lg text-xs focus:outline-none focus:border-blue-600"
+                      onChange={(val) => handleFeatureChange(i, val)}
+                      className="px-3 py-1.5 border border-slate-300 rounded-lg text-xs focus:outline-none focus:border-blue-600"
                     />
                     <button
                       type="button"
                       onClick={() => handleRemoveFeature(i)}
-                      className="p-1 text-slate-400 hover:text-red-600 rounded"
+                      className="p-1.5 text-slate-400 hover:text-red-600 rounded mt-1"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -886,17 +887,17 @@ export const QuotationGeneratorPage: React.FC = () => {
             {openSections.terms && (
               <div className="p-5 space-y-3 text-xs">
                 {quotation.termsAndConditions.map((term, i) => (
-                  <div key={i} className="flex items-center gap-2">
-                    <input
-                      type="text"
+                  <div key={i} className="flex items-start gap-2">
+                    <RichTextarea
+                      rows={1}
                       value={term}
-                      onChange={(e) => handleTermChange(i, e.target.value)}
-                      className="flex-1 px-3 py-1.5 border border-slate-300 rounded-lg text-xs focus:outline-none focus:border-blue-600"
+                      onChange={(val) => handleTermChange(i, val)}
+                      className="px-3 py-1.5 border border-slate-300 rounded-lg text-xs focus:outline-none focus:border-blue-600"
                     />
                     <button
                       type="button"
                       onClick={() => handleRemoveTerm(i)}
-                      className="p-1 text-slate-400 hover:text-red-600 rounded"
+                      className="p-1.5 text-slate-400 hover:text-red-600 rounded mt-1"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -938,14 +939,14 @@ export const QuotationGeneratorPage: React.FC = () => {
                     <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                       Phone Numbers
                     </label>
-                    <input
-                      type="text"
+                    <RichTextarea
+                      rows={1}
                       value={quotation.contactInfo.phones}
-                      onChange={(e) => setQuotation({
+                      onChange={(val) => setQuotation({
                         ...quotation,
-                        contactInfo: { ...quotation.contactInfo, phones: e.target.value }
+                        contactInfo: { ...quotation.contactInfo, phones: val }
                       })}
-                      className="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-xs"
+                      className="px-3 py-1.5 border border-slate-300 rounded-lg text-xs"
                     />
                   </div>
 
@@ -953,14 +954,14 @@ export const QuotationGeneratorPage: React.FC = () => {
                     <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                       Official Email
                     </label>
-                    <input
-                      type="text"
+                    <RichTextarea
+                      rows={1}
                       value={quotation.contactInfo.email}
-                      onChange={(e) => setQuotation({
+                      onChange={(val) => setQuotation({
                         ...quotation,
-                        contactInfo: { ...quotation.contactInfo, email: e.target.value }
+                        contactInfo: { ...quotation.contactInfo, email: val }
                       })}
-                      className="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-xs"
+                      className="px-3 py-1.5 border border-slate-300 rounded-lg text-xs"
                     />
                   </div>
 
@@ -968,14 +969,14 @@ export const QuotationGeneratorPage: React.FC = () => {
                     <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                       Operating Location
                     </label>
-                    <input
-                      type="text"
+                    <RichTextarea
+                      rows={1}
                       value={quotation.contactInfo.location}
-                      onChange={(e) => setQuotation({
+                      onChange={(val) => setQuotation({
                         ...quotation,
-                        contactInfo: { ...quotation.contactInfo, location: e.target.value }
+                        contactInfo: { ...quotation.contactInfo, location: val }
                       })}
-                      className="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-xs"
+                      className="px-3 py-1.5 border border-slate-300 rounded-lg text-xs"
                     />
                   </div>
                 </div>
@@ -984,11 +985,11 @@ export const QuotationGeneratorPage: React.FC = () => {
                   <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                     Signatory Title
                   </label>
-                  <input
-                    type="text"
+                  <RichTextarea
+                    rows={1}
                     value={quotation.signatoryTitle}
-                    onChange={(e) => setQuotation({ ...quotation, signatoryTitle: e.target.value })}
-                    className="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-xs"
+                    onChange={(val) => setQuotation({ ...quotation, signatoryTitle: val })}
+                    className="px-3 py-1.5 border border-slate-300 rounded-lg text-xs"
                   />
                 </div>
               </div>

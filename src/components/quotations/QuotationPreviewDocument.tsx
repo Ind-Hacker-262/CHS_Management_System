@@ -1,5 +1,6 @@
 import React from 'react';
 import type { QuotationData } from '../../types/quotation';
+import { FormattedText } from '../common/RichText';
 import { 
   FileText, 
   Calendar, 
@@ -198,15 +199,15 @@ export const QuotationPreviewDocument: React.FC<Props> = ({ quotation }) => {
               <MapPin className="w-4 h-4 print:w-3.5 print:h-3.5 text-slate-700 shrink-0" />
               <span>TO,</span>
             </div>
-            <p className="font-bold text-slate-900 text-xs print:text-[11.5px] pl-5 print:pl-4">
-              {quotation.toAddress.clientName || 'Client Name'}
+            <p className="font-bold text-slate-900 text-xs print:text-[11.5px] pl-5 print:pl-4 whitespace-pre-line">
+              <FormattedText text={quotation.toAddress.clientName || 'Client Name'} />
             </p>
             <p className="text-slate-700 text-[11px] print:text-[10.5px] pl-5 print:pl-4 whitespace-pre-line leading-relaxed">
-              {quotation.toAddress.location || 'Client Site Location'}
+              <FormattedText text={quotation.toAddress.location || 'Client Site Location'} />
             </p>
             {quotation.toAddress.phone && (
-              <p className="text-[11px] print:text-[10.5px] text-slate-600 font-mono pl-5 print:pl-4">
-                Ph: {quotation.toAddress.phone}
+              <p className="text-[11px] print:text-[10.5px] text-slate-600 font-mono pl-5 print:pl-4 whitespace-pre-line">
+                Ph: <FormattedText text={quotation.toAddress.phone} />
               </p>
             )}
           </div>
@@ -217,14 +218,14 @@ export const QuotationPreviewDocument: React.FC<Props> = ({ quotation }) => {
               <Building className="w-4 h-4 print:w-3.5 print:h-3.5 text-slate-700 shrink-0" />
               <span>FROM,</span>
             </div>
-            <p className="font-bold text-slate-900 text-xs print:text-[11.5px] pl-5 print:pl-4">
-              {quotation.fromAddress.companyName}
+            <p className="font-bold text-slate-900 text-xs print:text-[11.5px] pl-5 print:pl-4 whitespace-pre-line">
+              <FormattedText text={quotation.fromAddress.companyName} />
             </p>
-            <p className="text-slate-700 text-[11px] print:text-[10.5px] pl-5 print:pl-4">
-              {quotation.fromAddress.division}
+            <p className="text-slate-700 text-[11px] print:text-[10.5px] pl-5 print:pl-4 whitespace-pre-line">
+              <FormattedText text={quotation.fromAddress.division} />
             </p>
-            <p className="text-slate-700 text-[11px] print:text-[10.5px] pl-5 print:pl-4">
-              {quotation.fromAddress.coverage}
+            <p className="text-slate-700 text-[11px] print:text-[10.5px] pl-5 print:pl-4 whitespace-pre-line">
+              <FormattedText text={quotation.fromAddress.coverage} />
             </p>
           </div>
 
@@ -267,7 +268,7 @@ export const QuotationPreviewDocument: React.FC<Props> = ({ quotation }) => {
 
                   {/* ITEM / DESCRIPTION */}
                   <td className="py-2.5 px-3 print:py-1.5 print:px-2.5 font-semibold text-slate-900 border-r border-slate-100 leading-snug whitespace-pre-line [overflow-wrap:anywhere]">
-                    {item.description}
+                    <FormattedText text={item.description} />
                   </td>
 
                   {/* Image */}
@@ -366,7 +367,9 @@ export const QuotationPreviewDocument: React.FC<Props> = ({ quotation }) => {
                 {quotation.featuresAndSpecs.map((spec, i) => (
                   <li key={i} className="flex items-start gap-2">
                     <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-white/80 shrink-0" />
-                    <span>{spec}</span>
+                    <span className="whitespace-pre-line">
+                      <FormattedText text={spec} />
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -387,7 +390,9 @@ export const QuotationPreviewDocument: React.FC<Props> = ({ quotation }) => {
           <div className="text-slate-700 text-xs sm:text-[12.5px] print:text-[11px] space-y-1 print:space-y-0.5 leading-relaxed font-medium">
             {quotation.termsAndConditions && quotation.termsAndConditions.length > 0 ? (
               quotation.termsAndConditions.map((term, i) => (
-                <p key={i}>{term}</p>
+                <p key={i} className="whitespace-pre-line">
+                  <FormattedText text={term} />
+                </p>
               ))
             ) : (
               <p>Standard payment and delivery terms as per agreement.</p>
@@ -420,8 +425,8 @@ export const QuotationPreviewDocument: React.FC<Props> = ({ quotation }) => {
 
             </div>
 
-            <p className="font-extrabold text-slate-900 text-xs sm:text-[13px] print:text-xs tracking-wider">
-              {quotation.signatoryTitle || 'authorized & signature'}
+            <p className="font-extrabold text-slate-900 text-xs sm:text-[13px] print:text-xs tracking-wider whitespace-pre-line">
+              <FormattedText text={quotation.signatoryTitle || 'authorized & signature'} />
             </p>
           </div>
         </div>
@@ -439,21 +444,27 @@ export const QuotationPreviewDocument: React.FC<Props> = ({ quotation }) => {
               <div className={`w-5 h-5 print:w-4 print:h-4 rounded-full ${theme.iconBg} flex items-center justify-center text-white shrink-0 shadow-2xs`}>
                 <Phone className="w-3 h-3 print:w-2.5 print:h-2.5" />
               </div>
-              <span className="font-medium text-xs print:text-[11px]">{quotation.contactInfo.phones}</span>
+              <span className="font-medium text-xs print:text-[11px] whitespace-pre-line">
+                <FormattedText text={quotation.contactInfo.phones} />
+              </span>
             </div>
 
             <div className="flex items-center gap-2">
               <div className={`w-5 h-5 print:w-4 print:h-4 rounded-full ${theme.iconBg} flex items-center justify-center text-white shrink-0 shadow-2xs`}>
                 <Mail className="w-3 h-3 print:w-2.5 print:h-2.5" />
               </div>
-              <span className="font-medium text-xs print:text-[11px]">{quotation.contactInfo.email}</span>
+              <span className="font-medium text-xs print:text-[11px] whitespace-pre-line">
+                <FormattedText text={quotation.contactInfo.email} />
+              </span>
             </div>
 
             <div className="flex items-center gap-2">
               <div className={`w-5 h-5 print:w-4 print:h-4 rounded-full ${theme.iconBg} flex items-center justify-center text-white shrink-0 shadow-2xs`}>
                 <MapPin className="w-3 h-3 print:w-2.5 print:h-2.5" />
               </div>
-              <span className="font-medium text-xs print:text-[11px]">{quotation.contactInfo.location}</span>
+              <span className="font-medium text-xs print:text-[11px] whitespace-pre-line">
+                <FormattedText text={quotation.contactInfo.location} />
+              </span>
             </div>
 
           </div>
