@@ -203,19 +203,6 @@ export const AppLayout: React.FC = () => {
               </div>
             )}
           </div>
-
-          {/* System Environment Status */}
-          <div className="pt-4 border-t border-slate-800/80 text-[11px] text-slate-400 space-y-1">
-            <div className="flex items-center justify-between">
-              <span className="flex items-center gap-1.5 text-emerald-400 font-semibold">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                Secure Internal Session
-              </span>
-              <span className="font-mono text-[10px] text-slate-400">{user?.role}</span>
-            </div>
-            <p className="text-[10px] text-slate-400">{user?.organization}</p>
-          </div>
-
         </div>
 
         {/* Logout action */}
