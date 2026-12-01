@@ -71,9 +71,15 @@ export const DeliveryVerificationPage: React.FC = () => {
   const [historyFilter, setHistoryFilter] = useState<'ALL' | 'DISPATCHED' | 'DELIVERED'>('ALL');
   const [historySearch, setHistorySearch] = useState('');
 
+  const toastTimerRef = useRef<number | null>(null);
+
   const showToast = (message: string, type: 'success' | 'error' = 'success') => {
+    if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
     setFeedback({ type, message });
-    setTimeout(() => setFeedback(null), type === 'error' ? 5000 : 3000);
+    toastTimerRef.current = window.setTimeout(() => {
+      setFeedback(null);
+      toastTimerRef.current = null;
+    }, type === 'error' ? 5000 : 3000);
   };
 
   useEffect(() => {
@@ -395,9 +401,10 @@ export const DeliveryVerificationPage: React.FC = () => {
               <input
                 type="text"
                 value={manualCode}
-                onChange={(e) => setManualCode(e.target.value.toUpperCase())}
+                onChange={(e) =>
+                  setManualCode(e.target.value.replace(/\s+/g, '').toUpperCase().slice(0, 12))
+                }
                 placeholder="Enter 12-char code (e.g. CHS51496BG15)"
-                maxLength={12}
                 className="flex-1 px-3.5 py-2.5 border border-slate-300 rounded-xl text-xs font-mono font-bold uppercase tracking-wider focus:outline-none focus:border-blue-600"
               />
               <button
@@ -983,6 +990,10 @@ export const DeliveryVerificationPage: React.FC = () => {
                           setScannedDelivery(d);
                           setManualCode(d.trackingCode);
                           setLookupError(null);
+                          setConfirmError(null);
+                          setReceivedPhotoUrl('');
+                          setReceiverNote('');
+                          setVerifiedAnimKey((k) => k + 1);
                           setActiveTab('scan');
                         }}
                         className="px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700"

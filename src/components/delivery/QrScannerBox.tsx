@@ -100,7 +100,9 @@ export const QrScannerBox: React.FC<QrScannerBoxProps> = ({ onScan }) => {
 
       rafRef.current = requestAnimationFrame(scanFrame);
     } catch (err) {
+      const wasCancelled = err instanceof DOMException && err.name === 'AbortError' && !streamRef.current;
       stopCamera();
+      if (wasCancelled) return;
       const detail = err instanceof Error ? ` (${err.name}: ${err.message})` : '';
       setScanError(
         `Could not open camera${detail}. Use "Scan from QR Photo" to open your iPhone camera directly, or enter the CHS code below.`
@@ -139,6 +141,7 @@ export const QrScannerBox: React.FC<QrScannerBoxProps> = ({ onScan }) => {
       img.onerror = () => setScanError('Could not read the selected image.');
       img.src = reader.result as string;
     };
+    reader.onerror = () => setScanError('Failed to read the selected image file.');
     reader.readAsDataURL(file);
   };
 

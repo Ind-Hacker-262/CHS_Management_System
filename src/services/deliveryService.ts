@@ -37,11 +37,20 @@ export function parseScannedTrackingCode(raw: string): string | null {
   return match ? match[0] : null;
 }
 
-function saveLocalDeliveries(list: DeliveryVerification[]): void {
+function saveLocalDeliveries(list: DeliveryVerification[], ignoreQuota: boolean = false): void {
   try {
     localStorage.setItem(STORAGE_KEY_DELIVERIES, JSON.stringify(list));
   } catch (err) {
     if (err instanceof DOMException && (err.name === 'QuotaExceededError' || err.code === 22)) {
+      if (ignoreQuota) {
+        // Cache only recent records when Supabase is the primary store so iOS Safari 5MB quota never blocks saving
+        try {
+          localStorage.setItem(STORAGE_KEY_DELIVERIES, JSON.stringify(list.slice(0, 5)));
+        } catch {
+          localStorage.removeItem(STORAGE_KEY_DELIVERIES);
+        }
+        return;
+      }
       throw new Error('Browser storage is full. Remove older records or clear local cache.');
     }
     throw err;
@@ -68,7 +77,7 @@ export const deliveryService = {
       throw new Error(`Failed to load delivery records: ${formatDbError(error)}`);
     }
     const list = (data || []).map((row) => row.data as DeliveryVerification);
-    saveLocalDeliveries(list);
+    saveLocalDeliveries(list, true);
     return list;
   },
 
@@ -94,8 +103,19 @@ export const deliveryService = {
   async createDispatch(
     payload: Omit<DeliveryVerification, 'id' | 'trackingCode' | 'status' | 'createdAt'>
   ): Promise<DeliveryVerification> {
-    const existingList = supabase ? await this.fetchAll() : this.getAll();
-    const existingCodes = new Set(existingList.map((d) => d.trackingCode));
+    const localList = this.getAll();
+    let existingCodes = new Set(localList.map((d) => d.trackingCode));
+
+    if (supabase) {
+      const { data, error } = await supabase
+        .from('delivery_verifications')
+        .select('tracking_code');
+      if (error) {
+        throw new Error(`Failed to check existing tracking codes: ${formatDbError(error)}`);
+      }
+      existingCodes = new Set((data || []).map((row) => row.tracking_code as string));
+    }
+
     const trackingCode = generateUniqueTrackingCode(existingCodes);
 
     const record: DeliveryVerification = {
@@ -118,7 +138,7 @@ export const deliveryService = {
       }
     }
 
-    saveLocalDeliveries([record, ...existingList]);
+    saveLocalDeliveries([record, ...localList.filter((d) => d.id !== record.id)], Boolean(supabase));
     return record;
   },
 
@@ -131,12 +151,25 @@ export const deliveryService = {
       confirmedByName: string;
     }
   ): Promise<DeliveryVerification> {
-    const list = supabase ? await this.fetchAll() : this.getAll();
-    const index = list.findIndex((d) => d.id === id);
-    if (index < 0) throw new Error('Delivery record not found.');
+    const localList = this.getAll();
+    let baseRecord = localList.find((d) => d.id === id) || null;
+
+    if (supabase) {
+      const { data, error } = await supabase
+        .from('delivery_verifications')
+        .select('data')
+        .eq('id', id)
+        .maybeSingle();
+      if (error) {
+        throw new Error(`Failed to load delivery record: ${formatDbError(error)}`);
+      }
+      if (data?.data) baseRecord = data.data as DeliveryVerification;
+    }
+
+    if (!baseRecord) throw new Error('Delivery record not found.');
 
     const updated: DeliveryVerification = {
-      ...list[index],
+      ...baseRecord,
       status: 'DELIVERED',
       receivedPhotoUrl: confirmation.receivedPhotoUrl,
       receiverNote: confirmation.receiverNote?.trim() || '',
@@ -159,8 +192,10 @@ export const deliveryService = {
       }
     }
 
-    list[index] = updated;
-    saveLocalDeliveries(list);
+    const nextList = localList.some((d) => d.id === id)
+      ? localList.map((d) => (d.id === id ? updated : d))
+      : [updated, ...localList];
+    saveLocalDeliveries(nextList, Boolean(supabase));
     return updated;
   },
 
@@ -172,6 +207,7 @@ export const deliveryService = {
       }
     }
     const list = this.getAll().filter((d) => d.id !== id);
-    saveLocalDeliveries(list);
+    saveLocalDeliveries(list, Boolean(supabase));
   },
 };
+
