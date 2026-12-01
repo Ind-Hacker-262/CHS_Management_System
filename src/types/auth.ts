@@ -38,6 +38,7 @@ export interface ModuleDefinition {
 export const SYSTEM_MODULES: ModuleDefinition[] = [
   { id: 'dashboard', label: 'Operations Dashboard', description: 'Real-time IT business metrics and activity log' },
   { id: 'quotations', label: 'Quotation Generator', description: 'Commercial client estimates, CCTV & IT tenders' },
+  { id: 'delivery', label: 'Delivery Verification', description: 'Box dispatch QR tracking, stock packing & tech delivery confirmation' },
   { id: 'projects', label: 'IT Projects & CCTV', description: 'On-site deployments and infrastructure maintenance' },
   { id: 'inventory', label: 'Hardware & Pricing', description: 'Product database, unit costs, and stock catalog' },
   { id: 'users', label: 'Staff & Role Management', description: 'Create internal users, assign roles and module permissions' },

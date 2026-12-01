@@ -38,7 +38,7 @@ const MASTER_ADMIN: StoredAccount = {
     isCustomRole: false,
     organization: 'CHS IT Solutions',
     department: 'Executive Management',
-    assignedModules: ['dashboard', 'quotations', 'projects', 'inventory', 'users'],
+    assignedModules: ['dashboard', 'quotations', 'delivery', 'projects', 'inventory', 'users'],
     createdAt: '2026-11-10T22:50:00.000Z',
   },
   passwordHash: '9663520153@Dk',
@@ -260,6 +260,32 @@ export const authService = {
     accounts.push(newAccount);
     localStorage.setItem(STORAGE_KEY_USERS_DB, JSON.stringify(accounts));
     return newUser;
+  },
+
+  /**
+   * Updates assigned modules for an existing user
+   */
+  async updateUserModules(userId: string, assignedModules: string[]): Promise<User> {
+    const accounts = initializeUsersDB();
+    const index = accounts.findIndex((a) => a.user.id === userId);
+    if (index < 0) throw new Error('User not found.');
+
+    const cleanModules = Array.from(new Set(['dashboard', ...assignedModules]));
+    if (supabase) {
+      const { error } = await supabase
+        .from('app_users')
+        .update({ assigned_modules: cleanModules })
+        .eq('id', userId);
+      if (error) throw new Error(`Failed to update user modules: ${error.message}`);
+    }
+
+    accounts[index].user = { ...accounts[index].user, assignedModules: cleanModules };
+    localStorage.setItem(STORAGE_KEY_USERS_DB, JSON.stringify(accounts));
+    const current = this.getCurrentUser();
+    if (current?.id === userId) {
+      localStorage.setItem(STORAGE_KEY_CURRENT_USER, JSON.stringify(accounts[index].user));
+    }
+    return accounts[index].user;
   },
 
   /**

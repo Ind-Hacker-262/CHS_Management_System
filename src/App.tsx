@@ -9,6 +9,7 @@ import { DashboardPage } from './pages/DashboardPage';
 import { UserManagementPage } from './pages/UserManagementPage';
 import { QuotationGeneratorPage } from './pages/QuotationGeneratorPage';
 import { StockCatalogPage } from './pages/StockCatalogPage';
+import { DeliveryVerificationPage } from './pages/DeliveryVerificationPage';
 
 export const App: React.FC = () => {
   return (
@@ -31,6 +32,7 @@ export const App: React.FC = () => {
             <Route index element={<DashboardPage />} />
             <Route path="users" element={<UserManagementPage />} />
             <Route path="quotations" element={<QuotationGeneratorPage />} />
+            <Route path="delivery" element={<DeliveryVerificationPage />} />
             <Route path="inventory" element={<StockCatalogPage />} />
           </Route>
 

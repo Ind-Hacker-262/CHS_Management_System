@@ -45,18 +45,28 @@ insert into public.app_users (
   false,
   'CHS IT Solutions',
   'Executive Management',
-  '["dashboard","quotations","projects","inventory","users"]'::jsonb,
+  '["dashboard","quotations","delivery","projects","inventory","users"]'::jsonb,
   '9663520153@Dk',
   '2026-11-10T22:50:00.000Z'
 ) on conflict (id) do nothing;
 
+create table if not exists public.delivery_verifications (
+  id text primary key,
+  tracking_code text unique not null,
+  status text not null default 'DISPATCHED',
+  data jsonb not null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
 -- shortcut: open anon policies for client-side app without Supabase Auth; upgrade to Supabase Auth + per-user RLS before public multi-tenant launch
 grant usage on schema public to anon, authenticated;
-grant all on table public.stock_items, public.quotations, public.app_users to anon, authenticated;
+grant all on table public.stock_items, public.quotations, public.app_users, public.delivery_verifications to anon, authenticated;
 
 alter table public.stock_items enable row level security;
 alter table public.quotations enable row level security;
 alter table public.app_users enable row level security;
+alter table public.delivery_verifications enable row level security;
 
 drop policy if exists "Allow anon all stock_items" on public.stock_items;
 create policy "Allow anon all stock_items" on public.stock_items for all to anon, authenticated using (true) with check (true);
@@ -66,4 +76,7 @@ create policy "Allow anon all quotations" on public.quotations for all to anon, 
 
 drop policy if exists "Allow anon all app_users" on public.app_users;
 create policy "Allow anon all app_users" on public.app_users for all to anon, authenticated using (true) with check (true);
+
+drop policy if exists "Allow anon all delivery_verifications" on public.delivery_verifications;
+create policy "Allow anon all delivery_verifications" on public.delivery_verifications for all to anon, authenticated using (true) with check (true);
 

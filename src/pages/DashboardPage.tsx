@@ -8,7 +8,8 @@ import {
   Cpu, 
   Activity,
   Users,
-  ArrowRight
+  ArrowRight,
+  QrCode
 } from 'lucide-react';
 
 export const DashboardPage: React.FC = () => {
@@ -18,6 +19,8 @@ export const DashboardPage: React.FC = () => {
     user?.role === 'DIRECTOR' || 
     user?.username.toLowerCase() === 'darshan262' ||
     user?.assignedModules?.includes('users');
+  const canUseQuotations = isAdmin || user?.assignedModules?.includes('quotations');
+  const canUseDelivery = isAdmin || user?.assignedModules?.includes('delivery');
 
   return (
     <div className="max-w-6xl mx-auto space-y-8">
@@ -38,14 +41,27 @@ export const DashboardPage: React.FC = () => {
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <Link
-            to="/dashboard/quotations"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold shadow-md shadow-orange-600/20 transition-all"
-          >
-            <FileSpreadsheet className="w-4 h-4" />
-            <span>Create Quotation</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
+          {canUseQuotations && (
+            <Link
+              to="/dashboard/quotations"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold shadow-md shadow-orange-600/20 transition-all"
+            >
+              <FileSpreadsheet className="w-4 h-4" />
+              <span>Create Quotation</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          )}
+
+          {canUseDelivery && (
+            <Link
+              to="/dashboard/delivery"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-all"
+            >
+              <QrCode className="w-4 h-4" />
+              <span>Delivery Verification</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          )}
 
           {isAdmin && (
             <Link
@@ -62,20 +78,39 @@ export const DashboardPage: React.FC = () => {
       {/* Operational Highlights Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         
-        <Link 
-          to="/dashboard/quotations"
-          className="bg-white p-5 rounded-xl border border-slate-200 hover:border-orange-400 hover:shadow-md transition-all space-y-2 group"
-        >
-          <div className="flex items-center justify-between text-slate-500 text-xs font-medium">
-            <span>Core Tool</span>
-            <FileSpreadsheet className="w-4 h-4 text-orange-600 group-hover:scale-110 transition-transform" />
-          </div>
-          <p className="text-2xl font-extrabold text-slate-900">Quotation</p>
-          <p className="text-xs text-orange-600 font-bold flex items-center gap-1">
-            <span>Open Generator</span>
-            <ArrowRight className="w-3 h-3" />
-          </p>
-        </Link>
+        {canUseQuotations && (
+          <Link 
+            to="/dashboard/quotations"
+            className="bg-white p-5 rounded-xl border border-slate-200 hover:border-orange-400 hover:shadow-md transition-all space-y-2 group"
+          >
+            <div className="flex items-center justify-between text-slate-500 text-xs font-medium">
+              <span>Module 1</span>
+              <FileSpreadsheet className="w-4 h-4 text-orange-600 group-hover:scale-110 transition-transform" />
+            </div>
+            <p className="text-2xl font-extrabold text-slate-900">Quotation</p>
+            <p className="text-xs text-orange-600 font-bold flex items-center gap-1">
+              <span>Open Generator</span>
+              <ArrowRight className="w-3 h-3" />
+            </p>
+          </Link>
+        )}
+
+        {canUseDelivery && (
+          <Link 
+            to="/dashboard/delivery"
+            className="bg-white p-5 rounded-xl border border-slate-200 hover:border-blue-400 hover:shadow-md transition-all space-y-2 group"
+          >
+            <div className="flex items-center justify-between text-slate-500 text-xs font-medium">
+              <span>Module 2</span>
+              <QrCode className="w-4 h-4 text-blue-600 group-hover:scale-110 transition-transform" />
+            </div>
+            <p className="text-2xl font-extrabold text-slate-900">Delivery QR</p>
+            <p className="text-xs text-blue-600 font-bold flex items-center gap-1">
+              <span>Scan &amp; Verify</span>
+              <ArrowRight className="w-3 h-3" />
+            </p>
+          </Link>
+        )}
 
         <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-2xs space-y-2">
           <div className="flex items-center justify-between text-slate-500 text-xs font-medium">

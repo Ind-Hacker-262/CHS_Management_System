@@ -11,7 +11,8 @@ import {
   Menu, 
   X, 
   ChevronRight,
-  Users
+  Users,
+  QrCode
 } from 'lucide-react';
 
 export const AppLayout: React.FC = () => {
@@ -44,6 +45,14 @@ export const AppLayout: React.FC = () => {
       label: 'Quotation Generator',
       icon: FileSpreadsheet,
       path: '/dashboard/quotations',
+      status: 'active',
+      badge: 'Active',
+    },
+    {
+      id: 'delivery',
+      label: 'Delivery Verification',
+      icon: QrCode,
+      path: '/dashboard/delivery',
       status: 'active',
       badge: 'Active',
     },
@@ -131,7 +140,16 @@ export const AppLayout: React.FC = () => {
             </p>
 
             {/* Core & Assigned Modules */}
-            {navItems.map((item) => {
+            {navItems
+              .filter((item) => {
+                if (item.status !== 'active') return isAdmin;
+                return (
+                  isAdmin ||
+                  item.id === 'dashboard' ||
+                  user?.assignedModules?.includes(item.id)
+                );
+              })
+              .map((item) => {
               const Icon = item.icon;
               const isActive = location.pathname === item.path;
               const isAvailable = item.status === 'active';
@@ -234,6 +252,8 @@ export const AppLayout: React.FC = () => {
                 ? 'Hardware Stock & Pricing'
                 : location.pathname === '/dashboard/quotations'
                 ? 'Quotation Generator'
+                : location.pathname === '/dashboard/delivery'
+                ? 'Delivery Verification'
                 : 'Operations Console'}
             </span>
           </div>
