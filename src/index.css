@@ -26,6 +26,12 @@
   50% { opacity: 0.35; transform: scale(1.08); }
 }
 
+@keyframes verify-pop {
+  0% { opacity: 0; transform: translateY(10px) scale(0.985); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.35); }
+  60% { opacity: 1; transform: translateY(0) scale(1); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25); }
+  100% { opacity: 1; transform: translateY(0) scale(1); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+
 .animate-shake {
   animation: shake 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
 }
@@ -36,6 +42,10 @@
 
 .animate-glow-pulse {
   animation: glow-pulse 5s ease-in-out infinite;
+}
+
+.animate-verify-pop {
+  animation: verify-pop 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 /* Quotation Document A4 Layout (Screen Preview & Print Uniformity) */
