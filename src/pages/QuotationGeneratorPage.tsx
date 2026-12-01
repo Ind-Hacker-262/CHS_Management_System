@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import type { QuotationData, QuotationItem, StockItem } from '../types/quotation';
 import { quotationService } from '../services/quotationService';
+import { useAuth } from '../context/AuthContext';
 import { QuotationPreviewDocument } from '../components/quotations/QuotationPreviewDocument';
 import { StockImagePickerModal } from '../components/quotations/StockImagePickerModal';
 import { ConfirmModal } from '../components/common/ConfirmModal';
@@ -21,11 +22,31 @@ import {
   FileText, 
   Settings, 
   MapPin, 
-  Building 
+  Building,
+  Send,
+  ShieldCheck,
+  Lock,
+  Clock
 } from 'lucide-react';
 
 export const QuotationGeneratorPage: React.FC = () => {
-  const [quotation, setQuotation] = useState<QuotationData>(() => quotationService.createBlankQuotation());
+  const { user } = useAuth();
+  const isAdmin =
+    user?.role === 'SUPER_ADMIN' ||
+    user?.role === 'DIRECTOR' ||
+    user?.username.toLowerCase() === 'darshan262';
+
+  const [quotation, setQuotation] = useState<QuotationData>(() => ({
+    ...quotationService.createBlankQuotation(),
+    status:
+      user?.role === 'SUPER_ADMIN' ||
+      user?.role === 'DIRECTOR' ||
+      user?.username.toLowerCase() === 'darshan262'
+        ? 'APPROVED'
+        : 'DRAFT',
+    createdBy: user?.username,
+    createdByName: user?.name,
+  }));
   const [savedQuotes, setSavedQuotes] = useState<QuotationData[]>([]);
   const [isHistoryModalOpen, setIsHistoryModalOpen] = useState(false);
   const [isStockModalOpen, setIsStockModalOpen] = useState(false);
@@ -220,18 +241,75 @@ export const QuotationGeneratorPage: React.FC = () => {
     setQuotation((prev) => ({ ...prev, termsAndConditions: updated }));
   };
 
+  const isApproved =
+    quotation.status === 'APPROVED' ||
+    quotation.status === 'ISSUED' ||
+    quotation.status === 'ACCEPTED';
+  const pendingCount = savedQuotes.filter((q) => q.status === 'PENDING_APPROVAL').length;
+
   // Actions
   const handleSave = async () => {
     try {
-      await quotationService.saveQuotation(quotation);
+      const toSave: QuotationData = {
+        ...quotation,
+        createdBy: quotation.createdBy || user?.username,
+        createdByName: quotation.createdByName || user?.name,
+      };
+      await quotationService.saveQuotation(toSave);
+      setQuotation(toSave);
       setSavedQuotes(quotationService.getAllQuotations());
-      showToast(`Saved ${quotation.quotationNo} successfully!`);
+      showToast(`Saved ${toSave.quotationNo} successfully!`);
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Failed to save quotation.');
     }
   };
 
+  const handleSendForApproval = async () => {
+    try {
+      const submitted: QuotationData = {
+        ...quotation,
+        status: 'PENDING_APPROVAL',
+        createdBy: quotation.createdBy || user?.username,
+        createdByName: quotation.createdByName || user?.name,
+        submittedAt: new Date().toISOString(),
+      };
+      await quotationService.saveQuotation(submitted);
+      setQuotation(submitted);
+      setSavedQuotes(quotationService.getAllQuotations());
+      showToast(`Sent ${submitted.quotationNo} to Admin for confirmation!`);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Failed to send for Admin confirmation.');
+    }
+  };
+
+  const handleAdminApprove = async () => {
+    if (!isAdmin) return;
+    try {
+      const approved: QuotationData = {
+        ...quotation,
+        status: 'APPROVED',
+        approvedBy: user?.username,
+        approvedAt: new Date().toISOString(),
+      };
+      await quotationService.saveQuotation(approved);
+      setQuotation(approved);
+      setSavedQuotes(quotationService.getAllQuotations());
+      showToast(`Approved ${approved.quotationNo} — Final quotation with seal & sign is ready!`);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Failed to approve quotation.');
+    }
+  };
+
+  const openHistoryModal = () => {
+    setIsHistoryModalOpen(true);
+    void quotationService.fetchAllQuotations().then(setSavedQuotes).catch(() => {});
+  };
+
   const handlePrint = () => {
+    if (!isAdmin && !isApproved) {
+      showToast('Send to Admin for confirmation first. Download unlocks after Admin approval.');
+      return;
+    }
     window.print();
   };
 
@@ -240,7 +318,12 @@ export const QuotationGeneratorPage: React.FC = () => {
   };
 
   const confirmNewQuotation = () => {
-    setQuotation(quotationService.createBlankQuotation());
+    setQuotation({
+      ...quotationService.createBlankQuotation(),
+      status: isAdmin ? 'APPROVED' : 'DRAFT',
+      createdBy: user?.username,
+      createdByName: user?.name,
+    });
     setIsNewQuoteConfirmOpen(false);
     showToast('New quotation template loaded.');
   };
@@ -266,7 +349,24 @@ export const QuotationGeneratorPage: React.FC = () => {
       <div className="no-print bg-white rounded-2xl p-4 sm:p-6 border border-slate-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         
         <div>
-          <span className="text-xs font-mono font-bold text-slate-500">{quotation.quotationNo}</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-mono font-bold text-slate-500">{quotation.quotationNo}</span>
+            {isApproved ? (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold uppercase tracking-wider">
+                <ShieldCheck className="w-3 h-3" />
+                Final Approved
+              </span>
+            ) : quotation.status === 'PENDING_APPROVAL' ? (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold uppercase tracking-wider">
+                <Clock className="w-3 h-3" />
+                Pending Admin Confirmation
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-red-50 text-red-700 border border-red-200 text-[10px] font-bold uppercase tracking-wider">
+                Draft (Invalid Until Approved)
+              </span>
+            )}
+          </div>
           <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight mt-0.5">
             Quotation Generator
           </h1>
@@ -313,11 +413,19 @@ export const QuotationGeneratorPage: React.FC = () => {
 
           <button
             type="button"
-            onClick={() => setIsHistoryModalOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors"
+            onClick={openHistoryModal}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors ${
+              isAdmin && pendingCount > 0
+                ? 'text-amber-900 bg-amber-100 hover:bg-amber-200 border border-amber-300'
+                : 'text-slate-700 bg-slate-100 hover:bg-slate-200'
+            }`}
           >
             <History className="w-3.5 h-3.5" />
-            <span>Saved ({savedQuotes.length})</span>
+            <span>
+              {isAdmin && pendingCount > 0
+                ? `Approvals (${pendingCount}) • Saved (${savedQuotes.length})`
+                : `Saved (${savedQuotes.length})`}
+            </span>
           </button>
 
           <button
@@ -329,13 +437,49 @@ export const QuotationGeneratorPage: React.FC = () => {
             <span>Save Quote</span>
           </button>
 
+          {!isAdmin && !isApproved && (
+            <button
+              type="button"
+              onClick={handleSendForApproval}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-amber-600 hover:bg-amber-700 shadow-xs transition-colors"
+            >
+              <Send className="w-3.5 h-3.5" />
+              <span>
+                {quotation.status === 'PENDING_APPROVAL'
+                  ? 'Resend to Admin Confirmation'
+                  : 'Send to Admin Confirmation'}
+              </span>
+            </button>
+          )}
+
+          {isAdmin && !isApproved && (
+            <button
+              type="button"
+              onClick={handleAdminApprove}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-xs transition-colors"
+            >
+              <ShieldCheck className="w-4 h-4" />
+              <span>Approve &amp; Ready Final</span>
+            </button>
+          )}
+
           <button
             type="button"
             onClick={handlePrint}
-            className="inline-flex items-center gap-2 px-5 py-2 rounded-xl text-xs font-bold text-slate-950 bg-gradient-to-r from-orange-400 via-orange-500 to-orange-500 hover:from-orange-500 hover:to-orange-600 shadow-md shadow-orange-500/20 transition-all focus:outline-none"
+            disabled={!isAdmin && !isApproved}
+            title={!isAdmin && !isApproved ? 'Locked until Admin approves this quotation' : 'Print or export PDF'}
+            className={`inline-flex items-center gap-2 px-5 py-2 rounded-xl text-xs font-bold transition-all focus:outline-none ${
+              !isAdmin && !isApproved
+                ? 'bg-slate-200 text-slate-400 cursor-not-allowed'
+                : 'text-slate-950 bg-gradient-to-r from-orange-400 via-orange-500 to-orange-500 hover:from-orange-500 hover:to-orange-600 shadow-md shadow-orange-500/20'
+            }`}
           >
-            <Printer className="w-4 h-4 text-slate-950" />
-            <span>Print / Export PDF</span>
+            {!isAdmin && !isApproved ? (
+              <Lock className="w-4 h-4 text-slate-400" />
+            ) : (
+              <Printer className="w-4 h-4 text-slate-950" />
+            )}
+            <span>{!isAdmin && !isApproved ? 'Locked (Needs Approval)' : 'Print / Export PDF'}</span>
           </button>
         </div>
 
@@ -1041,44 +1185,98 @@ export const QuotationGeneratorPage: React.FC = () => {
                 No quotations saved yet. Click "Save Quote" on the toolbar to store your current proposal.
               </div>
             ) : (
-              <div className="space-y-2 max-h-80 overflow-y-auto">
-                {savedQuotes.map((q) => (
-                  <div
-                    key={q.id}
-                    className="p-3.5 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 transition-colors flex items-center justify-between text-xs"
-                  >
-                    <div>
-                      <p className="font-bold text-slate-900">{q.quotationNo}</p>
-                      <p className="text-[11px] text-slate-500">
-                        Client: {q.toAddress.clientName || 'N/A'} • Total: ₹{Number(q.total).toFixed(2)} • {q.date}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => handleLoadSavedQuote(q)}
-                        className="px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-blue-700 hover:bg-blue-800"
+              <div className="space-y-2 max-h-96 overflow-y-auto">
+                {[...savedQuotes]
+                  .sort((a, b) => {
+                    if (a.status === 'PENDING_APPROVAL' && b.status !== 'PENDING_APPROVAL') return -1;
+                    if (b.status === 'PENDING_APPROVAL' && a.status !== 'PENDING_APPROVAL') return 1;
+                    return 0;
+                  })
+                  .map((q) => {
+                    const qApproved =
+                      q.status === 'APPROVED' || q.status === 'ISSUED' || q.status === 'ACCEPTED';
+                    return (
+                      <div
+                        key={q.id}
+                        className={`p-3.5 rounded-xl border transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs ${
+                          q.status === 'PENDING_APPROVAL'
+                            ? 'border-amber-300 bg-amber-50/40'
+                            : 'border-slate-200 hover:border-blue-400 hover:bg-blue-50/40'
+                        }`}
                       >
-                        Load
-                      </button>
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          try {
-                            await quotationService.deleteQuotation(q.id);
-                            setSavedQuotes(quotationService.getAllQuotations());
-                          } catch (err) {
-                            showToast(err instanceof Error ? err.message : 'Failed to delete quotation.');
-                          }
-                        }}
-                        className="p-1.5 text-slate-400 hover:text-red-600 rounded"
-                        title="Delete"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                ))}
+                        <div>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p className="font-bold text-slate-900">{q.quotationNo}</p>
+                            {qApproved ? (
+                              <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold uppercase">
+                                Approved
+                              </span>
+                            ) : q.status === 'PENDING_APPROVAL' ? (
+                              <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold uppercase">
+                                Pending Admin
+                              </span>
+                            ) : (
+                              <span className="px-2 py-0.5 rounded bg-red-100 text-red-700 text-[10px] font-bold uppercase">
+                                Draft (Invalid)
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-[11px] text-slate-500 mt-0.5">
+                            Client: {q.toAddress.clientName || 'N/A'} • Total: ₹{Number(q.total).toFixed(2)} • {q.date}
+                            {q.createdByName || q.createdBy ? ` • By: ${q.createdByName || q.createdBy}` : ''}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          {isAdmin && !qApproved && (
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                try {
+                                  const approved: QuotationData = {
+                                    ...q,
+                                    status: 'APPROVED',
+                                    approvedBy: user?.username,
+                                    approvedAt: new Date().toISOString(),
+                                  };
+                                  await quotationService.saveQuotation(approved);
+                                  setSavedQuotes(quotationService.getAllQuotations());
+                                  if (quotation.id === q.id) setQuotation(approved);
+                                  showToast(`Approved ${q.quotationNo}!`);
+                                } catch (err) {
+                                  showToast(err instanceof Error ? err.message : 'Failed to approve.');
+                                }
+                              }}
+                              className="px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700"
+                            >
+                              Approve
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => handleLoadSavedQuote(q)}
+                            className="px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-blue-700 hover:bg-blue-800"
+                          >
+                            {isAdmin && !qApproved ? 'Review / Edit' : 'Load'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              try {
+                                await quotationService.deleteQuotation(q.id);
+                                setSavedQuotes(quotationService.getAllQuotations());
+                              } catch (err) {
+                                showToast(err instanceof Error ? err.message : 'Failed to delete quotation.');
+                              }
+                            }}
+                            className="p-1.5 text-slate-400 hover:text-red-600 rounded"
+                            title="Delete"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
               </div>
             )}
           </div>

@@ -63,7 +63,12 @@ export interface QuotationData {
   signatoryName: string;
   
   createdAt: string;
-  status: 'DRAFT' | 'ISSUED' | 'ACCEPTED';
+  status: 'DRAFT' | 'PENDING_APPROVAL' | 'APPROVED' | 'ISSUED' | 'ACCEPTED';
+  createdBy?: string;
+  createdByName?: string;
+  submittedAt?: string;
+  approvedBy?: string;
+  approvedAt?: string;
   themeColor?: 'blue' | 'orange';
 }
 

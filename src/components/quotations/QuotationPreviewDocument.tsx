@@ -9,7 +9,9 @@ import {
   Building, 
   Settings, 
   Phone, 
-  Mail 
+  Mail,
+  ShieldAlert,
+  X
 } from 'lucide-react';
 
 interface Props {
@@ -18,6 +20,10 @@ interface Props {
 
 export const QuotationPreviewDocument: React.FC<Props> = ({ quotation }) => {
   const isBlueTheme = quotation.themeColor !== 'orange';
+  const isApproved =
+    quotation.status === 'APPROVED' ||
+    quotation.status === 'ISSUED' ||
+    quotation.status === 'ACCEPTED';
 
   // Dynamic Theme Colors
   const theme = isBlueTheme
@@ -103,6 +109,24 @@ export const QuotationPreviewDocument: React.FC<Props> = ({ quotation }) => {
         <div className="absolute bottom-0 right-0 w-3.5 h-10 bg-slate-900 skew-x-12 transform origin-bottom-right"></div>
       </div>
 
+      {/* Unapproved Draft / Pending Watermark */}
+      {!isApproved && (
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 z-40 pointer-events-none flex items-center justify-center overflow-hidden"
+        >
+          <div className="-rotate-30 border-4 border-red-500/45 rounded-2xl px-8 py-3 bg-red-500/5 text-center select-none">
+            <div className="flex items-center justify-center gap-2 text-red-600/55 font-black text-3xl sm:text-5xl tracking-[0.2em] uppercase">
+              <ShieldAlert className="w-8 h-8 sm:w-11 sm:h-11" />
+              <span>INVALID</span>
+            </div>
+            <p className="text-[11px] sm:text-xs font-extrabold tracking-widest uppercase text-red-600/60 mt-1">
+              {quotation.status === 'PENDING_APPROVAL' ? 'Pending Admin Confirmation' : 'Draft — Not Approved by Admin'}
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* Inner Printable Document Canvas - Full A4 height flex container */}
       <div className="relative z-20 flex-1 flex flex-col justify-between p-4 sm:p-6 print:p-5 pb-0 sm:pb-0 print:pb-0">
         
@@ -134,17 +158,32 @@ export const QuotationPreviewDocument: React.FC<Props> = ({ quotation }) => {
 
           {/* Right: CHS IT Solutions Brand Emblem */}
           <div className="flex items-center gap-3">
-            <div className="w-14 h-14 sm:w-16 sm:h-16 print:w-14 print:h-14 rounded-full overflow-hidden shrink-0 flex items-center justify-center bg-black">
+            <div className="relative w-14 h-14 sm:w-16 sm:h-16 print:w-14 print:h-14 rounded-full overflow-hidden shrink-0 flex items-center justify-center bg-black">
               <img 
                 src="/assets/chs-badge-clean.png" 
                 alt="CHS IT Solutions Logo" 
-                className="w-full h-full object-contain rounded-full" 
+                className={`w-full h-full object-contain rounded-full ${!isApproved ? 'opacity-65' : ''}`}
               />
+              {!isApproved && (
+                <div
+                  aria-label="Invalid unapproved quotation"
+                  className="absolute inset-0 bg-red-600/35 flex items-center justify-center rounded-full border-2 border-red-600"
+                >
+                  <X className="w-10 h-10 text-red-600 stroke-[3.5]" />
+                </div>
+              )}
             </div>
             <div>
-              <span className="font-black text-slate-950 text-lg sm:text-xl print:text-xl tracking-tight block leading-tight font-['Space_Grotesk']">
-                CHS IT SOLUTIONS
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="font-black text-slate-950 text-lg sm:text-xl print:text-xl tracking-tight block leading-tight font-['Space_Grotesk']">
+                  CHS IT SOLUTIONS
+                </span>
+                {!isApproved && (
+                  <span className="px-1.5 py-0.5 rounded bg-red-600 text-white text-[9px] font-black uppercase tracking-wider">
+                    INVALID
+                  </span>
+                )}
+              </div>
               <span className="text-xs print:text-[11px] tracking-widest uppercase font-bold text-slate-500 font-['JetBrains_Mono']">
                 Where Hardware Meets Software
               </span>
@@ -401,34 +440,42 @@ export const QuotationPreviewDocument: React.FC<Props> = ({ quotation }) => {
         </div>
 
         {/* ========================================================
-            SEAL & SIGNATURE (OFFICIAL IMAGES EMBEDDED)
+            SEAL & SIGNATURE (ONLY SHOWN AFTER ADMIN APPROVAL)
             ======================================================== */}
         <div className="flex justify-end pt-1 pb-0 print:pt-1 print:pb-0 print:break-inside-avoid">
-          <div className="text-center space-y-0.5 pr-4 sm:pr-8 print:pr-2">
-            
-            {/* Real Seal & Signature Placement */}
-            <div className="relative w-24 h-24 print:w-20 print:h-20 mx-auto flex items-center justify-center">
+          {isApproved ? (
+            <div className="text-center space-y-0.5 pr-4 sm:pr-8 print:pr-2">
               
-              {/* Official Seal Image */}
-              <img 
-                src="/assets/chs-seal.png" 
-                alt="CHS Seal" 
-                className="w-20 h-20 print:w-16 print:h-16 object-contain filter drop-shadow-xs"
-              />
+              {/* Real Seal & Signature Placement */}
+              <div className="relative w-24 h-24 print:w-20 print:h-20 mx-auto flex items-center justify-center">
+                
+                {/* Official Seal Image */}
+                <img 
+                  src="/assets/chs-seal.png" 
+                  alt="CHS Seal" 
+                  className="w-20 h-20 print:w-16 print:h-16 object-contain filter drop-shadow-xs"
+                />
 
-              {/* Official Handwritten Signature */}
-              <img 
-                src="/assets/darshan-signature.png" 
-                alt="Darshan Signature" 
-                className="absolute inset-0 w-full h-full object-contain scale-110 filter drop-shadow-sm"
-              />
+                {/* Official Handwritten Signature */}
+                <img 
+                  src="/assets/darshan-signature.png" 
+                  alt="Darshan Signature" 
+                  className="absolute inset-0 w-full h-full object-contain scale-110 filter drop-shadow-sm"
+                />
 
+              </div>
+
+              <p className="font-extrabold text-slate-900 text-[13px] sm:text-sm print:text-[13px] tracking-wider whitespace-pre-line">
+                <FormattedText text={quotation.signatoryTitle || 'authorized & signature'} />
+              </p>
             </div>
-
-            <p className="font-extrabold text-slate-900 text-[13px] sm:text-sm print:text-[13px] tracking-wider whitespace-pre-line">
-              <FormattedText text={quotation.signatoryTitle || 'authorized & signature'} />
-            </p>
-          </div>
+          ) : (
+            <div className="text-center pr-4 sm:pr-8 print:pr-2 py-3">
+              <div className="border-2 border-dashed border-red-300 bg-red-50/70 rounded-xl px-4 py-2 text-[11px] font-bold text-red-600 uppercase tracking-wider">
+                No Seal &amp; Sign • Pending Admin Approval
+              </div>
+            </div>
+          )}
         </div>
 
         {/* End of Top Flow Area */}
