@@ -6,7 +6,7 @@ interface QrScannerBoxProps {
   onScan: (rawText: string) => void;
 }
 
-/** Mobile-friendly QR scanner supporting live rear camera and QR image upload via jsQR. */
+/** Mobile-friendly QR scanner supporting live rear camera (iOS Safari + Android Chrome) and QR image upload via jsQR. */
 export const QrScannerBox: React.FC<QrScannerBoxProps> = ({ onScan }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -25,6 +25,9 @@ export const QrScannerBox: React.FC<QrScannerBoxProps> = ({ onScan }) => {
       streamRef.current.getTracks().forEach((track) => track.stop());
       streamRef.current = null;
     }
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
+    }
     setIsScanning(false);
   };
 
@@ -35,54 +38,73 @@ export const QrScannerBox: React.FC<QrScannerBoxProps> = ({ onScan }) => {
   const startCamera = async () => {
     setScanError(null);
     if (!navigator.mediaDevices?.getUserMedia) {
-      setScanError('Camera access is not supported on this browser. Use "Upload QR Photo" or enter the code manually.');
+      setScanError(
+        'Live camera is unavailable in this browser/context. Use "Scan from QR Photo" or enter the code below.'
+      );
       return;
     }
 
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: 'environment' } },
-        audio: false,
-      });
+      let stream: MediaStream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' } },
+          audio: false,
+        });
+      } catch {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: true,
+          audio: false,
+        });
+      }
+
+      const video = videoRef.current;
+      if (!video) {
+        stream.getTracks().forEach((t) => t.stop());
+        return;
+      }
+
       streamRef.current = stream;
+      // Keep playsinline attribute explicitly for iOS Safari WebKit
+      video.setAttribute('playsinline', 'true');
+      video.muted = true;
+      video.srcObject = stream;
       setIsScanning(true);
 
-      requestAnimationFrame(async () => {
-        const video = videoRef.current;
-        if (!video) return;
-        video.srcObject = stream;
-        await video.play();
+      await video.play();
 
-        const scanFrame = () => {
-          const v = videoRef.current;
-          const canvas = canvasRef.current;
-          if (!v || !canvas || !streamRef.current) return;
+      const scanFrame = () => {
+        const v = videoRef.current;
+        const canvas = canvasRef.current;
+        if (!v || !canvas || !streamRef.current) return;
 
-          if (v.readyState >= 2 && v.videoWidth > 0 && v.videoHeight > 0) {
-            canvas.width = v.videoWidth;
-            canvas.height = v.videoHeight;
-            const ctx = canvas.getContext('2d', { willReadFrequently: true });
-            if (ctx) {
-              ctx.drawImage(v, 0, 0, canvas.width, canvas.height);
-              const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-              const decoded = jsQR(imageData.data, imageData.width, imageData.height, {
-                inversionAttempts: 'dontInvert',
-              });
-              if (decoded?.data) {
-                stopCamera();
-                onScan(decoded.data);
-                return;
-              }
+        if (v.readyState >= 2 && v.videoWidth > 0 && v.videoHeight > 0) {
+          canvas.width = v.videoWidth;
+          canvas.height = v.videoHeight;
+          const ctx = canvas.getContext('2d', { willReadFrequently: true });
+          if (ctx) {
+            ctx.drawImage(v, 0, 0, canvas.width, canvas.height);
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const decoded = jsQR(imageData.data, imageData.width, imageData.height, {
+              inversionAttempts: 'attemptBoth',
+            });
+            if (decoded?.data) {
+              stopCamera();
+              onScan(decoded.data);
+              return;
             }
           }
-          rafRef.current = requestAnimationFrame(scanFrame);
-        };
-
+        }
         rafRef.current = requestAnimationFrame(scanFrame);
-      });
-    } catch {
+      };
+
+      rafRef.current = requestAnimationFrame(scanFrame);
+    } catch (err) {
       stopCamera();
-      setScanError('Camera permission denied or unavailable. Use "Upload QR Photo" or enter the CHS code below.');
+      const detail = err instanceof Error ? ` (${err.name}: ${err.message})` : '';
+      setScanError(
+        `Could not open camera${detail}. Use "Scan from QR Photo" to open your iPhone camera directly, or enter the CHS code below.`
+      );
     }
   };
 
@@ -156,17 +178,28 @@ export const QrScannerBox: React.FC<QrScannerBoxProps> = ({ onScan }) => {
         </label>
       </div>
 
-      {isScanning && (
-        <div className="relative rounded-2xl overflow-hidden bg-slate-950 border-2 border-blue-500 aspect-video max-h-72 mx-auto">
-          <video ref={videoRef} playsInline muted className="w-full h-full object-cover" />
-          <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
-            <div className="w-44 h-44 border-2 border-emerald-400 rounded-2xl shadow-[0_0_0_9999px_rgba(0,0,0,0.35)]" />
-          </div>
-          <span className="absolute bottom-2 left-1/2 -translate-x-1/2 bg-slate-950/80 text-white text-[10px] font-semibold px-3 py-1 rounded-full">
-            Point camera at Box QR code
-          </span>
+      {/* Keep <video> always mounted so iOS Safari binds srcObject & plays immediately on click */}
+      <div
+        className={
+          isScanning
+            ? 'relative rounded-2xl overflow-hidden bg-slate-950 border-2 border-blue-500 aspect-[4/3] max-h-80 mx-auto'
+            : 'hidden'
+        }
+      >
+        <video
+          ref={videoRef}
+          playsInline
+          autoPlay
+          muted
+          className="w-full h-full object-cover"
+        />
+        <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
+          <div className="w-44 h-44 border-2 border-emerald-400 rounded-2xl shadow-[0_0_0_9999px_rgba(0,0,0,0.35)]" />
         </div>
-      )}
+        <span className="absolute bottom-2 left-1/2 -translate-x-1/2 bg-slate-950/80 text-white text-[10px] font-semibold px-3 py-1 rounded-full whitespace-nowrap">
+          Point camera at Box QR code
+        </span>
+      </div>
 
       <canvas ref={canvasRef} className="hidden" />
 
